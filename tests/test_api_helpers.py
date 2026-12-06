@@ -960,8 +960,8 @@ class SourceContractTest(unittest.TestCase):
         hassfest_dockerfile = (
             ROOT / ".github" / "scripts" / "hassfest-remote-validator.Dockerfile"
         ).read_text()
-        hassfest_helper = (
-            ROOT / ".github" / "scripts" / "ha-validators.sh"
+        hassfest_preparer = (
+            ROOT / ".github" / "scripts" / "prepare_hassfest_context.py"
         ).read_text()
 
         self.assertIn("MIT License", license_source)
@@ -982,6 +982,11 @@ class SourceContractTest(unittest.TestCase):
             hacs_workflow,
         )
         self.assertIn("persist-credentials: false", hacs_workflow)
+        self.assertIn(
+            "uses: javaDevJT/actions-commons/actions/build-image@main",
+            hacs_workflow,
+        )
+        self.assertNotIn("uses: docker/build-push-action@", hacs_workflow)
         self.assertIn(
             "uses: javaDevJT/actions-commons/actions/setup-private-buildkit@main\n"
             "        with:\n"
@@ -1062,9 +1067,10 @@ class SourceContractTest(unittest.TestCase):
         )
         self.assertIn("persist-credentials: false", hassfest_workflow)
         self.assertIn(
-            "bash .ci/trusted-adapter/.github/scripts/ha-validators.sh hassfest",
+            "uses: javaDevJT/actions-commons/actions/hassfest-remote@main",
             hassfest_workflow,
         )
+        self.assertIn("adapter-path: .ci/trusted-adapter", hassfest_workflow)
         self.assertIn(
             "uses: javaDevJT/actions-commons/actions/setup-private-buildkit@main\n"
             "        with:\n"
@@ -1091,16 +1097,11 @@ class SourceContractTest(unittest.TestCase):
             "COPY --from=validator /out/exit-code /exit-code",
             hassfest_dockerfile,
         )
-        self.assertIn("--target result", hassfest_helper)
-        self.assertIn(
-            '--output "type=local,dest=$adapter_tmp/result"', hassfest_helper
-        )
-        self.assertIn('status="$(cat "$adapter_tmp/result/exit-code")"', hassfest_helper)
-        self.assertIn('exit "$status"', hassfest_helper)
-        self.assertNotIn("--push", hassfest_helper)
-        self.assertNotIn("--load", hassfest_helper)
-        self.assertNotIn("type=registry", hassfest_helper)
-        self.assertNotIn("type=image", hassfest_helper)
+        self.assertIn('".ci"', hassfest_preparer)
+        self.assertIn('".github"', hassfest_preparer)
+        self.assertIn('".ssh"', hassfest_preparer)
+        self.assertIn('"credentials.json"', hassfest_preparer)
+        self.assertIn('".pem"', hassfest_preparer)
 
         self.assertIn("python -m unittest discover -s tests -q", tests_workflow)
 
