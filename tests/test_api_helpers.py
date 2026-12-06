@@ -982,11 +982,12 @@ class SourceContractTest(unittest.TestCase):
             hacs_workflow,
         )
         self.assertIn("persist-credentials: false", hacs_workflow)
-        self.assertIn("driver: remote", hacs_workflow)
-        self.assertIn("endpoint: tcp://buildkit:1234", hacs_workflow)
-        self.assertIn("cacert=${{ env.BUILDKIT_TLS_CA_CERT }}", hacs_workflow)
-        self.assertIn("cert=${{ env.BUILDKIT_TLS_CLIENT_CERT }}", hacs_workflow)
-        self.assertIn("key=${{ env.BUILDKIT_TLS_CLIENT_KEY }}", hacs_workflow)
+        self.assertIn(
+            "uses: javaDevJT/actions-commons/actions/setup-private-buildkit@main\n"
+            "        with:\n"
+            "          profile: remote-tls",
+            hacs_workflow,
+        )
         self.assertIn(
             "run: python3 .github/scripts/resolve-hacs-image.py",
             hacs_workflow,
@@ -1064,14 +1065,12 @@ class SourceContractTest(unittest.TestCase):
             "bash .ci/trusted-adapter/.github/scripts/ha-validators.sh hassfest",
             hassfest_workflow,
         )
-        self.assertIn("cache-binary: false", hassfest_workflow)
-        self.assertIn("driver: remote", hassfest_workflow)
-        self.assertIn("endpoint: tcp://buildkit:1234", hassfest_workflow)
         self.assertIn(
-            "cacert=/run/buildkit/tls/ca.pem", hassfest_workflow
+            "uses: javaDevJT/actions-commons/actions/setup-private-buildkit@main\n"
+            "        with:\n"
+            "          profile: remote-tls",
+            hassfest_workflow,
         )
-        self.assertIn("cert=/run/buildkit/tls/client.pem", hassfest_workflow)
-        self.assertIn("key=/run/buildkit/tls/client.key", hassfest_workflow)
 
         self.assertIn(
             "ARG HASSFEST_IMAGE=ghcr.io/home-assistant/hassfest@sha256:"
