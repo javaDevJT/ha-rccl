@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: javaDevJT/actions-commons/actions/setup-python@69540f060e43ad55ef05687381767e232f434faa
+        uses: javaDevJT/actions-commons/actions/setup-python@main
         with:
           python_version: "3.12"
 
