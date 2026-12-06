@@ -13,11 +13,6 @@ on:
 
 permissions: {}
 
-env:
-  BUILDKIT_TLS_CA_CERT: /run/buildkit/tls/ca.pem
-  BUILDKIT_TLS_CLIENT_CERT: /run/buildkit/tls/client.pem
-  BUILDKIT_TLS_CLIENT_KEY: /run/buildkit/tls/client.key
-
 jobs:
   validate:
     name: Validate HACS repository
